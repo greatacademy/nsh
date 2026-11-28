@@ -563,6 +563,13 @@ impl WebHost {
             ui.setAutoresizingMask(
                 UIViewAutoresizing::FlexibleWidth | UIViewAutoresizing::FlexibleHeight,
             );
+            // Where the page paints no background, the view's own
+            // `backgroundColor` shows, as on Android, not a white sheet.
+            let clear: Retained<AnyObject> = msg_send![class(c"UIColor"), clearColor];
+            let _: () = msg_send![&web, setOpaque: false];
+            let _: () = msg_send![&web, setBackgroundColor: &*clear];
+            let scroll: Retained<AnyObject> = msg_send![&web, scrollView];
+            let _: () = msg_send![&scroll, setBackgroundColor: &*clear];
             ui.setFrame(self.view.bounds());
             self.view.addSubview(ui);
             web
