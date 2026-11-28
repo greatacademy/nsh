@@ -89,6 +89,8 @@ final class WebBox extends WidgetBox {
 
     private void attach(WebView web) {
         if (captureLayers > 0) web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        // Where the page paints no background, the view's own `backgroundColor` shows, as on iOS, not a white sheet.
+        web.setBackgroundColor(0);
         web.getSettings().setDomStorageEnabled(true);
         web.addJavascriptInterface(new Bridge(), "nsh");
         web.setWebViewClient(new Client());
