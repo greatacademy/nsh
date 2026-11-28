@@ -94,12 +94,12 @@ final class WebBox extends WidgetBox {
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         web.setOnTouchListener((v, e) -> {
-            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                // The page handles its drags (scrolls, sliders, sortable lists): keep enclosing scroll views out.
+            if (scrollable && e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                // The page scrolls its drags: keep enclosing scroll views out.
                 v.getParent().requestDisallowInterceptTouchEvent(true);
             }
-            // Every touch reaches the page, also with `scrollable={false}`, which only stops its viewport
-            // scrolling ({@link #NO_SCROLL}): its own drag handlers still hear the moves.
+            // Every touch reaches the page. With `scrollable={false}` a drag scrolls the views around it, as on
+            // iOS, unless the page keeps the touch ({@link #KEEP_TOUCH}), as its sliders and drawing pads do.
             return false;
         });
     }
@@ -135,7 +135,20 @@ final class WebBox extends WidgetBox {
                 + " else document.addEventListener('readystatechange', apply, { once: true }); })();";
     }
 
-    private static final String NO_SCROLL = noScroll(false);
+    /**
+     * {@code scrollable={false}}: the page keeps a touch for itself, out of the enclosing scroll views, when it
+     * cancels its touchstart or touchmove or when the element touched cannot pan vertically ({@code touch-action}
+     * of {@code none}, {@code pan-x} or {@code pinch-zoom} on it or around it), as WebKit decides on iOS.
+     */
+    private static final String KEEP_TOUCH = "(function () { if (window.__nshKeepTouch) return; window.__nshKeepTouch = true;"
+            + " function pans(n) { for (; n && n.nodeType === 1; n = n.parentElement || (n.getRootNode && n.getRootNode().host)) {"
+            + " var a = getComputedStyle(n).touchAction;"
+            + " if (a && a !== 'auto' && a !== 'manipulation' && !/pan-y|pan-up|pan-down/.test(a)) return false; } return true; }"
+            + " function keep() { if (window.nsh && window.nsh.keepTouch) window.nsh.keepTouch(); }"
+            + " addEventListener('touchstart', function (e) { if (e.defaultPrevented || !pans(e.composedPath()[0] || e.target)) keep(); });"
+            + " addEventListener('touchmove', function (e) { if (e.defaultPrevented) keep(); }); })();";
+
+    private static final String NO_SCROLL = noScroll(false) + KEEP_TOUCH;
 
     /** Puts the {@link #NO_SCROLL} style in the current document when the page does not scroll. */
     private void applyNoScroll(WebView view) {
@@ -173,6 +186,14 @@ final class WebBox extends WidgetBox {
 
     /** Called from the page on a binder thread. */
     private final class Bridge {
+        /** Keeps the enclosing scroll views out of the touch going on: the page handles its drags ({@link #KEEP_TOUCH}). */
+        @JavascriptInterface
+        public void keepTouch() {
+            post(() -> {
+                if (!disposed && web.getParent() != null) web.getParent().requestDisallowInterceptTouchEvent(true);
+            });
+        }
+
         @JavascriptInterface
         public void postMessage(String data) {
             post(() -> {
@@ -398,7 +419,9 @@ final class WebBox extends WidgetBox {
         this.injected = injected;
         this.injectedBefore = injectedBefore;
         // The page shown takes the change now; pages loaded later as they start.
-        if (this.source != null && scrollable != this.scrollable) web.evaluateJavascript(noScroll(scrollable), null);
+        if (this.source != null && scrollable != this.scrollable) {
+            web.evaluateJavascript(scrollable ? noScroll(true) : NO_SCROLL, null);
+        }
         this.scrollable = scrollable;
         this.javaScriptEnabled = javaScriptEnabled;
         if (this.source == null) {
