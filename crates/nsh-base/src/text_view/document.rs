@@ -362,6 +362,15 @@ pub enum Inline {
     },
     /// A line break.
     Break,
+    /// Text with a short annotation over it, as pinyin over Chinese or
+    /// furigana over Japanese (`<ruby>`, `<rt>`): one base and its
+    /// annotation.
+    Ruby {
+        /// The base.
+        content: Vec<Inline>,
+        /// The annotation.
+        text: String,
+    },
     /// A reference to a footnote (`[^1]`).
     FootnoteReference {
         /// Its label (`1`, `note`).
@@ -403,6 +412,7 @@ pub(crate) fn inline_text(inlines: &[Inline], out: &mut String) {
             | Inline::Superscript { content }
             | Inline::Subscript { content }
             | Inline::Small { content }
+            | Inline::Ruby { content, .. }
             | Inline::Link { content, .. } => inline_text(content, out),
             Inline::Image(image) => out.push_str(&image.alt),
             Inline::Break => out.push('\n'),
@@ -848,6 +858,7 @@ export type TextViewInline =
   | ({ type: \"image\" } & TextViewImage)
   | { type: \"math\"; tex: string }
   | { type: \"break\" }
+  | { type: \"ruby\"; content: TextViewInline[]; text: string }
   | { type: \"footnoteReference\"; label: string; index: number }
   | ({ type: \"custom\" } & TextViewCustomNode);";
 

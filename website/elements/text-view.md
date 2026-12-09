@@ -289,6 +289,8 @@ Some nodes are several parts, which apply in order: a level 2 heading is `headin
 | `footnote` | `Footnote` | A footnote: a row of its number and its blocks. |
 | `footnoteLabel` | `FootnoteLabel` | The number of a footnote. |
 | `footnoteReference` | `FootnoteReference` | A reference to a footnote in text (its number, smaller). |
+| `ruby` | `Ruby` | Text with an annotation over it (`<ruby>`): a box in the line, the annotation over the base, standing on the base's baseline. |
+| `rubyText` | `RubyText` | The annotation of a ruby (pinyin, furigana), smaller. |
 | `custom` | `Custom` | Custom nodes shown as their content (when no render function shows them). |
 
 ## Streaming AI replies
@@ -752,6 +754,7 @@ the types of `nsh_base::text_view` (`Document`, `Block`, `Inline`, `CodeBlock`, 
 | `image` | `src`, `alt?`, `title?` |
 | `math` | `tex` |
 | `break` | |
+| `ruby` | `content` (the base), `text` (its annotation) |
 | `footnoteReference` | `label`, `index` |
 | `custom` | as the block |
 

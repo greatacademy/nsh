@@ -202,6 +202,11 @@ parts! {
     footnote_label => FootnoteLabel,
     /// A reference to a footnote in text (its number, smaller).
     footnote_reference => FootnoteReference,
+    /// Text with an annotation over it (`<ruby>`): a box in the line, the
+    /// annotation over the base, standing on the base's baseline.
+    ruby => Ruby,
+    /// The annotation of a ruby (pinyin, furigana), smaller.
+    ruby_text => RubyText,
     /// Custom nodes shown as their content (no `renderCustom`).
     custom => Custom,
 }

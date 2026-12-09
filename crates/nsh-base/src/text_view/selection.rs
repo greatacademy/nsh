@@ -925,6 +925,14 @@ fn md_inline(inline: &Inline, out: &mut String) {
             let _ = write!(out, "${tex}$");
         }
         Inline::Break => out.push_str("\\\n"),
+        // Markdown has no ruby of its own: it keeps it as HTML.
+        Inline::Ruby { content, text } => {
+            out.push_str("<ruby>");
+            md_inlines(content, out);
+            out.push_str("<rt>");
+            out.push_str(&escape_markdown(text));
+            out.push_str("</rt></ruby>");
+        }
         Inline::FootnoteReference { label, .. } => {
             let _ = write!(out, "[^{label}]");
         }
@@ -1212,6 +1220,13 @@ fn html_inline(inline: &Inline, out: &mut String) {
             out.push_str("$</span>");
         }
         Inline::Break => out.push_str("<br>"),
+        Inline::Ruby { content, text } => {
+            out.push_str("<ruby>");
+            html_inlines(content, out);
+            out.push_str("<rt>");
+            escape(text, out);
+            out.push_str("</rt></ruby>");
+        }
         Inline::FootnoteReference { label, index } => {
             out.push_str("<sup><a href=\"#fn-");
             escape(label, out);

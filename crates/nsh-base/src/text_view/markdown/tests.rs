@@ -1972,3 +1972,23 @@ fn markdown_inside_an_aligned_div_takes_its_alignment() {
         ]
     );
 }
+
+#[test]
+fn ruby_in_markdown() {
+    let doc = md("我爱<ruby>漢<rt>hàn</rt>字<rt>zì</rt></ruby>。");
+    let [Block::Paragraph { content, .. }] = doc.blocks.as_slice() else {
+        panic!("{doc:?}");
+    };
+    assert_eq!(
+        content
+            .iter()
+            .filter(|i| matches!(i, Inline::Ruby { .. }))
+            .count(),
+        2,
+        "{content:?}"
+    );
+    assert_eq!(
+        content.iter().map(Inline::plain_text).collect::<String>(),
+        "我爱漢字。"
+    );
+}

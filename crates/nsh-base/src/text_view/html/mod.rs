@@ -718,6 +718,35 @@ impl<'p> Reader<'p> {
         }
     }
 
+    /// Ruby `node`'s bases, each with the annotation of the `<rt>` after
+    /// it (`<ruby>漢<rt>hàn</rt>字<rt>zì</rt></ruby>`); `<rp>`'s fallback
+    /// parentheses and `<rtc>`'s second annotations dropped, and a base with no annotation after it kept as
+    /// plain content.
+    fn ruby(&mut self, node: &Handle, out: &mut Vec<Inline>, depth: usize) {
+        if depth >= MAX_DEPTH {
+            return;
+        }
+        let mut base = Vec::new();
+        for child in children(node) {
+            match element_name(&child) {
+                Some("rp") => {}
+                Some("rt") => {
+                    let text = collapsed(&text_content(&child)).trim().to_owned();
+                    let content = self.finish(std::mem::take(&mut base));
+                    if text.is_empty() {
+                        out.extend(content);
+                    } else if !content.is_empty() {
+                        out.push(Inline::Ruby { content, text });
+                    }
+                }
+                Some("rb") => self.inline_children(&child, &mut base, depth + 1),
+                Some("rtc") => {}
+                _ => self.inline_node(&child, &mut base, depth + 1),
+            }
+        }
+        out.extend(base);
+    }
+
     /// The content of `node` read in inline context, unfinished.
     fn inline_vec(&mut self, node: &Handle, depth: usize) -> Vec<Inline> {
         let mut out = Vec::new();
@@ -819,6 +848,10 @@ impl<'p> Reader<'p> {
                     None => return,
                 },
             },
+            "ruby" => {
+                self.ruby(node, out, depth);
+                return;
+            }
             "q" => {
                 out.push(Inline::text("\u{201c}"));
                 self.inline_children(node, out, depth);

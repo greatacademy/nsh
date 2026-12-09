@@ -2438,6 +2438,39 @@ impl Cx {
                 },
             },
             Inline::Break => text("\n").into_element(),
+            // A box in the line, as wide as the wider of the base and its
+            // annotation, the annotation centered over the base. A reversed
+            // column puts the annotation on top while the base stays the
+            // first text in it, whose baseline the box stands on, as a
+            // browser sets `<ruby>`. A copy and a screen reader take the
+            // base alone; the annotation is not selected.
+            Inline::Ruby {
+                content,
+                text: note,
+            } => {
+                let mut base = String::new();
+                super::document::inline_text(content, &mut base);
+                let note = self.part(
+                    self.chrome(text(note.clone()))
+                        .text_size(px(BODY_SIZE * RUBY_SCALE))
+                        .line_height(px(BODY_SIZE * RUBY_SCALE * RUBY_LINE))
+                        .font_weight(FontWeight::NORMAL)
+                        .no_underline()
+                        .whitespace_nowrap(),
+                    Part::RubyText,
+                );
+                self.part(
+                    view()
+                        .flex_col_reverse()
+                        .items_center()
+                        .label(base.clone())
+                        .copy_text(base)
+                        .child(self.span(content, key))
+                        .child(note),
+                    Part::Ruby,
+                )
+                .into_element()
+            }
             Inline::FootnoteReference { label, index } => {
                 let scope = self.scope;
                 let url = SharedString::from(format!("#footnote-{label}"));
@@ -2944,6 +2977,11 @@ fn mono_font() -> SharedString {
 const BODY_SIZE: f32 = 15.0;
 /// The text's line height, a multiple of its size.
 const BODY_LINE: f32 = 1.7;
+/// The size of a ruby's annotation, of its base's (as a browser's `<rt>`,
+/// half of it, a little larger to be read on a phone).
+const RUBY_SCALE: f32 = 0.6;
+/// The line height of a ruby's annotation, of its size.
+const RUBY_LINE: f32 = 1.2;
 /// The size of code.
 const CODE_SIZE: f32 = 13.0;
 /// The line height of code blocks, a multiple of [`CODE_SIZE`].

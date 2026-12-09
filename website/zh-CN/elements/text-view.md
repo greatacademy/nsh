@@ -246,6 +246,8 @@ fn reply(markdown: Signal<SharedString>) -> impl IntoElement {
 | `footnote` | `Footnote` | 一条脚注：编号与其文档块组成的一行。 |
 | `footnoteLabel` | `FootnoteLabel` | 脚注的编号。 |
 | `footnoteReference` | `FootnoteReference` | 文本中对脚注的引用（其编号，字号更小）。 |
+| `ruby` | `Ruby` | 上方带注音的文本（`<ruby>`）：行内的一个盒子，注音在基文字之上，盒子立在基文字的基线上。 |
+| `rubyText` | `RubyText` | ruby 的注音（拼音、假名），字号更小。 |
 | `custom` | `Custom` | 显示为其内容的自定义节点（没有渲染函数显示它们时）。 |
 
 <a id="streaming-ai-replies"></a>
@@ -655,6 +657,7 @@ fn message() -> impl IntoElement {
 | `image` | `src`、`alt?`、`title?` |
 | `math` | `tex` |
 | `break` | |
+| `ruby` | `content`（基文字）、`text`（其注音） |
 | `footnoteReference` | `label`、`index` |
 | `custom` | 同块节点 |
 

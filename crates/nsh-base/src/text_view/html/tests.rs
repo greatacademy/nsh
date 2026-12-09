@@ -905,3 +905,37 @@ fn an_aligned_paragraph_serializes_its_alignment() {
     assert_eq!(json[0]["align"], "center");
     assert!(json[1].get("align").is_none());
 }
+
+#[test]
+fn ruby() {
+    let ruby = |base: &str, note: &str| Inline::Ruby {
+        content: vec![t(base)],
+        text: note.into(),
+    };
+    // Each base with the annotation after it.
+    assert_eq!(
+        doc("<p>写<ruby>漢<rt>hàn</rt>字<rt>zì</rt></ruby>。</p>"),
+        vec![p(vec![
+            t("写"),
+            ruby("漢", "hàn"),
+            ruby("字", "zì"),
+            t("。")
+        ])]
+    );
+    // `<rp>`'s parentheses are dropped, `<rb>` is a base, and a base with
+    // no annotation, or an empty one, stays as plain text.
+    assert_eq!(
+        doc("<p><ruby><rb>明</rb><rp>(</rp><rt>Asu</rt><rp>)</rp>日<rt> </rt>と</ruby></p>"),
+        vec![p(vec![ruby("明", "Asu"), t("日と")])]
+    );
+    // A base keeps its markup.
+    assert_eq!(
+        doc("<p><ruby><b>漢</b><rt>hàn</rt></ruby></p>"),
+        vec![p(vec![Inline::Ruby {
+            content: vec![Inline::Strong {
+                content: vec![t("漢")]
+            }],
+            text: "hàn".into(),
+        }])]
+    );
+}
