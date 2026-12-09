@@ -1314,16 +1314,18 @@ impl Cx {
                         bullet(depth).to_owned()
                     };
                     // In the indent before the content, its end against
-                    // it, as a browser places CSS `::marker`: wider numbers
-                    // reach further left and the content stays in line. Kept
-                    // out of text selection and pointer hit-testing so drags
-                    // across the indent or past an item's end never capture
-                    // the marker.
+                    // it and on the baseline of its first line, as a browser
+                    // places CSS `::marker`: wider numbers reach further left
+                    // and the content stays in line, and a line made taller
+                    // by an inline view keeps its marker beside its text.
+                    // Its margin takes back its width, so it takes no room
+                    // from the content. Kept out of text selection and
+                    // pointer hit-testing so drags across the indent or past
+                    // an item's end never capture the marker.
                     let marker = self
                         .chrome(text(marker))
-                        .absolute()
-                        .top(px(0.0))
-                        .right(relative(1.0))
+                        .flex_none()
+                        .ml(px(-MARKER_BOX))
                         .w(px(MARKER_BOX))
                         .pe(px(6.0))
                         .text_right()
@@ -1356,26 +1358,17 @@ impl Cx {
                     } else if task {
                         v.gap(px(8.0)).ps(px(1.5))
                     } else {
-                        v.ps(px(LIST_INDENT))
+                        v.ps(px(LIST_INDENT)).items_baseline()
                     }
                 });
-            // Before the content when a box, inside it (placed over the
-            // indent) when a bullet or a number.
-            // In a terminal the marker is text before the content, always.
-            let (before, inside) = if task || terminal {
-                (Some(marker), None)
-            } else {
-                (None, Some(marker))
-            };
-            // Inside, it is the content's first child: a selection takes
-            // the texts in tree order, and a marker comes before the
+            // Before the content, its first child's sibling: a selection
+            // takes the texts in tree order, and a marker comes before the
             // item's text and its nested lists, as it reads.
-            let content = content.child(inside);
             let in_done = self.in_done.replace(done);
             let content = self.blocks(content, &item.children, &key, tail && i + 1 == n);
             self.in_done.set(in_done);
             self.part(row, Part::ListItem)
-                .child(before)
+                .child(marker)
                 .child(self.part(content, Part::ListItemContent))
         });
         self.list_depth.set(depth.saturating_add(1));
