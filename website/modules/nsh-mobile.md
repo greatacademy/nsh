@@ -453,6 +453,7 @@ const Haptics: {
   selection(): void;
   impact(style?: "light" | "medium" | "heavy" | "soft" | "rigid"): void;
   notification(kind?: "success" | "warning" | "error"): void;
+  click(): void;
 };
 ```
 
@@ -463,6 +464,7 @@ The device plays a haptic under the user's finger: a selection that changed, an 
 | `selection()` | `haptic(Haptic::Selection)` | A selection changed: a picker's value, a segment, a slider's step. |
 | `impact(style)` | `haptic(Haptic::Impact(HapticImpact::Medium))`, ... | An element collided; `style` is its weight, `"medium"` by default. |
 | `notification(kind)` | `haptic(Haptic::Notification(HapticNotification::Success))`, ... | A task succeeded, produced a warning or failed; `"success"` by default. |
+| `click()` | `haptic(Haptic::Click)` | A press's click, heard rather than felt: the system's click sound. Android plays the view's click sound effect when the user turned touch sounds on; iOS plays the keyboard's click unless the silent switch is on. |
 
 A name it does not know throws a `TypeError`. Android has no constant for every haptic: it plays the closest one (`CONFIRM` and `REJECT` for success and error, from Android 11; a long press for a warning and, before Android 11, for an error).
 

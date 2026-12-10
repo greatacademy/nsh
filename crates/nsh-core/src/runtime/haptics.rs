@@ -26,6 +26,13 @@ impl Haptics {
         cx.haptic(Haptic::Impact(style.unwrap_or(HapticImpact::Medium)));
     }
 
+    /// Plays the system's click of a press, as a sound: Android's touch
+    /// sound where the user turned it on, iOS's keyboard click unless the
+    /// silent switch is on. It vibrates nothing.
+    pub(crate) fn click(cx: &mut ModuleCx) {
+        cx.haptic(Haptic::Click);
+    }
+
     /// Plays the haptic of a task that ended: `"success"` (the default),
     /// `"warning"` or `"error"`.
     pub(crate) fn notification(kind: Option<HapticNotification>, cx: &mut ModuleCx) {

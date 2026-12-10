@@ -3079,6 +3079,9 @@ final class Mounter {
             case 8: // error
                 feedback = api30 ? HapticFeedbackConstants.REJECT : HapticFeedbackConstants.LONG_PRESS;
                 break;
+            case 9: // click: a sound, which the touch sounds setting governs
+                view.playSoundEffect(android.view.SoundEffectConstants.CLICK);
+                return;
             default: return;
         }
         view.performHapticFeedback(feedback);

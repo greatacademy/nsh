@@ -19,6 +19,7 @@ function App() {
           Haptics.notification("success");
           Haptics.notification("error");
           Haptics.notification();
+          Haptics.click();
           try {
             Haptics.impact("loud" as never);
             calls.set("accepted loud");

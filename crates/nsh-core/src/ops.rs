@@ -3380,6 +3380,11 @@ pub enum Haptic {
     Impact(HapticImpact),
     /// A task ended (`Haptics.notification`).
     Notification(HapticNotification),
+    /// A press's click, heard rather than felt (`Haptics.click()`): the
+    /// system's own click sound, where the user lets it play. On Android it
+    /// is the view's click sound effect, which follows the touch sounds
+    /// setting; on iOS the keyboard's click, which the silent switch mutes.
+    Click,
 }
 
 /// How the performance monitor shows ([`Command::PerfMonitorMode`], TS:

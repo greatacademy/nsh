@@ -1498,6 +1498,7 @@ setTimeout(() => {
   Haptics.impact("rigid");
   Haptics.notification("error");
   Haptics.notification();
+  Haptics.click();
   try {
     Haptics.notification("loud" as never);
   } catch (e) {
@@ -1536,6 +1537,7 @@ fn haptics_reach_the_platform() {
             Haptic::Impact(HapticImpact::Rigid),
             Haptic::Notification(HapticNotification::Error),
             Haptic::Notification(HapticNotification::Success),
+            Haptic::Click,
         ]
     );
 }

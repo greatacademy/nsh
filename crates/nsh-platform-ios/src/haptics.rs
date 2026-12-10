@@ -12,6 +12,11 @@ use objc2_ui_kit::{
     UINotificationFeedbackGenerator, UINotificationFeedbackType, UISelectionFeedbackGenerator,
 };
 
+#[link(name = "AudioToolbox", kind = "framework")]
+unsafe extern "C" {
+    fn AudioServicesPlaySystemSound(sound: u32);
+}
+
 /// The impact styles, in the order of [`Generators::impacts`].
 const IMPACT_STYLES: [UIImpactFeedbackStyle; 5] = [
     UIImpactFeedbackStyle::Light,
@@ -72,6 +77,9 @@ impl Haptics {
             Haptic::Notification(HapticNotification::Error) => {
                 notification(&mut generators, UINotificationFeedbackType::Error)
             }
+            // The keyboard's click (system sound 1104), which the silent
+            // switch mutes; `playInputClick` plays only for an input view.
+            Haptic::Click => unsafe { AudioServicesPlaySystemSound(1104) },
             // `Haptic`, `HapticImpact` and `HapticNotification` are non-exhaustive.
             _ => {}
         }

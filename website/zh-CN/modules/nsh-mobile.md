@@ -420,6 +420,7 @@ const Haptics: {
   selection(): void;
   impact(style?: "light" | "medium" | "heavy" | "soft" | "rigid"): void;
   notification(kind?: "success" | "warning" | "error"): void;
+  click(): void;
 };
 ```
 
@@ -430,6 +431,7 @@ const Haptics: {
 | `selection()` | `haptic(Haptic::Selection)` | 选择发生了变化：选择器的值、分段、滑块的一个刻度。 |
 | `impact(style)` | `haptic(Haptic::Impact(HapticImpact::Medium))` 等 | 一个元素发生了碰撞；`style` 是它的分量，默认 `"medium"`。 |
 | `notification(kind)` | `haptic(Haptic::Notification(HapticNotification::Success))` 等 | 一个任务成功、产生警告或失败；默认 `"success"`。 |
+| `click()` | `haptic(Haptic::Click)` | 一次按下的点击，是听到的而不是感到的：系统的点击音。Android 在用户打开了触摸提示音时播放视图的点击音效；iOS 播放键盘的点击音，静音开关打开时不响。 |
 
 传入不认识的名称会抛出 `TypeError`。Android 并不是每种触感都有对应的常量，它会播放最接近的一种：成功和失败从 Android 11 起用 `CONFIRM` 和 `REJECT`；警告，以及 Android 11 之前的失败，用长按的触感。
 

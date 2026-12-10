@@ -735,6 +735,7 @@ pub(crate) fn encode(batch: MountBatch, web_generation: u64) -> Encoded {
                             Haptic::Notification(HapticNotification::Success) => 6,
                             Haptic::Notification(HapticNotification::Warning) => 7,
                             Haptic::Notification(HapticNotification::Error) => 8,
+                            Haptic::Click => 9,
                             // `Haptic*` are non-exhaustive; Mounter ignores.
                             _ => -1,
                         });
