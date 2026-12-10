@@ -1181,6 +1181,10 @@ final class ScrollBox extends FrameLayout implements Node {
          */
         void scrollTo(int from, int to) {
             bounded = true;
+            // Not a fling: the end and direction a fling before it left would read the command's first frame as
+            // that fling's run into the end (absorb), which stopped the command there and let a platform fling
+            // carry the view a little way at the speed it had.
+            dir = 0;
             shift = 0;
             last = 0;
             curve.startScroll(from, 0, to - from, 0, SMOOTH_SCROLL_MS);
